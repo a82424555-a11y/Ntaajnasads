@@ -361,7 +361,7 @@
                     const secretVal = secretNumberInput.value.trim();
 
                     // شرط الأرقام المطلوبة
-                    if (examVal === '00' && secretVal === '10203040') {
+                    if (examVal === '112611510050010' && secretVal === '26233049808347') {
                         startLoadingSequence();
                     } else {
                         alert('الرقم الامتحاني أو الرقم السري غير صحيح. الرجاء التأكد والمحاولة مرة أخرى.');
@@ -386,14 +386,14 @@
                         statusText.innerHTML = 'جارٍ تحويلك لصفحة النتائج ...';
                     } else {
                         clearInterval(countdownInterval);
-                        window.location.href = 'result.html';
+                        window.location.href = 'results.html';
                     }
                 }, 1000);
             }
 
             okBtn.addEventListener('click', () => {
                 clearInterval(countdownInterval);
-                window.location.href = 'result.html';
+                window.location.href = 'results.html';
             });
         });
     </script>
