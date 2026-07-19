@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتيجة الطالب - منصة الامتحانات</title>
+    <!-- استيراد خط Cairo المطابق للتصميم الأصلي -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-secondary: #4b5563;
+            --primary-blue: #1a73e8;
+            --table-header: #1a73e8;
+            --border-color: #e5e7eb;
+            --red-fail: #dc2626; /* لون معيد */
+            --red-text: #cc0000; /* لون حرف م */
+            --yellow-bg: #fcf7b6; /* خلفية حرف م */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* ------------------ تصميم البطاقات البيضاء ------------------ */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px 40px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        /* ------------------ ترويسة الصفحة (الهيدر) ------------------ */
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .header-right, .header-left {
+            flex: 1;
+        }
+
+        .header-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .header-text {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        .header-right { text-align: right; }
+        .header-left { text-align: left; }
+
+        .logo {
+            width: 85px;
+            height: 85px;
+            object-fit: contain;
+        }
+
+        .exam-title {
+            text-align: center;
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 20px;
+        }
+
+        .divider {
+            border: 0;
+            height: 2px;
+            background-color: #cbd5e1;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        /* ------------------ قسم معلومات الطالب ------------------ */
+        .section-title {
+            text-align: center;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--primary-blue);
+            margin-bottom: 30px;
+        }
+
+        .info-grid {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .info-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 17px;
+        }
+
+        .info-label {
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .info-val {
+            font-weight: 800;
+            color: var(--text-main);
+            text-align: left;
+        }
+
+        .result-fail {
+            color: var(--red-fail);
+            font-weight: 900;
+            font-size: 20px;
+        }
+
+        @media (max-width: 650px) {
+            .info-grid {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .card {
+                padding: 20px 20px;
+            }
+        }
+
+        /* ------------------ ملاحظة الدرع ------------------ */
+        .notice-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .notice-box svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* ------------------ جدول الدرجات ------------------ */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            border-radius: 8px;
+            overflow: hidden; 
+            border: 1px solid var(--border-color);
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 16px 10px;
+            font-size: 17px;
+        }
+
+        th {
+            background-color: var(--table-header);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        /* تحديد أحجام الأعمدة كما طلبت */
+        th:first-child {
+            width: 70%; /* المادة تأخذ المساحة الأكبر */
+        }
+
+        th:last-child {
+            width: 30%; /* الدرجة تأخذ المساحة الأصغر */
+        }
+
+        td {
+            font-weight: 700;
+            color: var(--text-main);
+            background-color: #ffffff;
+        }
+
+        td:first-child {
+            font-weight: 800;
+        }
+
+        /* تنسيق الدرجة المؤجلة (م) */
+        td.postponed {
+            background-color: var(--yellow-bg);
+            color: var(--red-text);
+            font-size: 22px;
+            font-weight: 900;
+        }
+
+        /* ------------------ زر العودة ------------------ */
+        .back-btn-wrapper {
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 40px;
+        }
+
+        .btn-back {
+            display: inline-block;
+            background-color: #ffffff;
+            color: var(--primary-blue);
+            text-decoration: none;
+            padding: 14px 40px;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: 800;
+            border: 2px solid var(--primary-blue);
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(26, 115, 232, 0.1);
+        }
+
+        .btn-back:hover {
+            background-color: var(--primary-blue);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .btn-back:active {
+            transform: translateY(0);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- البطاقة الأولى: معلومات الطالب -->
+        <div class="card">
+            
+            <div class="header-top">
+                <div class="header-right">
+                    <div class="header-text">جمهورية العراق<br>وزارة التربية</div>
+                </div>
+                
+                <div class="header-center">
+                    <!-- الشعار -->
+                    <img src="lopo.png" alt="شعار" class="logo" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0NSIgZmlsbD0iI2U1ZTdlYiIvPjwvc3ZnPg=='">
+                </div>
+
+                <div class="header-left">
+                    <div class="header-text">اللجنة الدائمة للامتحانات العامة</div>
+                </div>
+            </div>
+
+            <div class="exam-title">نتائج الامتحانات العامة الدور الأول لعام 2025 - 2026</div>
+            
+            <hr class="divider">
+
+            <div class="section-title">معلومات الطالب</div>
+
+            <div class="info-grid">
+                <!-- العمود الأيمن (الاسم، المدرسة، المحافظة) -->
+                <div class="info-col">
+                    <div class="info-row">
+                        <span class="info-label">الاسم:</span>
+                        <span class="info-val">احمد حسين محسن ضمد</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">المدرسة:</span>
+                        <span class="info-val">ذو الفقار العلمية</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">المحافظة:</span>
+                        <span class="info-val">الكرخ الثانية</span>
+                    </div>
+                </div>
+
+                <!-- العمود الأيسر (المجموع، المعدل، النتيجة) -->
+                <div class="info-col">
+                    <div class="info-row">
+                        <span class="info-label">المجموع الكلي:</span>
+                        <span class="info-val">0</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">المعدل:</span>
+                        <span class="info-val">0%</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">النتيجة النهائية:</span>
+                        <span class="info-val result-fail">معيد</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- عبارة التنبيه والدرع -->
+            <div class="notice-box">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="M9 12l2 2 4-4"></path>
+                </svg>
+                <span>يُعد هذا تبليغاً بنتيجة الطالب فقط، ولا يُعتبر وثيقة رسمية معتمدة لأي غرض كان.</span>
+            </div>
+
+        </div>
+
+        <!-- البطاقة الثانية: جدول الدرجات -->
+        <div class="card">
+            <div class="section-title">النتيجة</div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>المادة</th>
+                        <th>الدرجة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>الاسلامية</td>
+                        <td>100</td>
+                    </tr>
+                    <tr>
+                        <td>العربي</td>
+                        <td class="postponed">م</td>
+                    </tr>
+                    <tr>
+                        <td>الانكليزي</td>
+                        <td class="postponed">م</td>
+                    </tr>
+                    <tr>
+                        <td>الاحياء</td>
+                        <td class="postponed">م</td>
+                    </tr>
+                    <tr>
+                        <td>الرياضيات</td>
+                        <td>100</td>
+                    </tr>
+                    <tr>
+                        <td>الكيمياء</td>
+                        <td>68</td>
+                    </tr>
+                    <tr>
+                        <td>الفيزياء</td>
+                        <td class="postponed">م</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- زر العودة للصفحة الرئيسية -->
+        <div class="back-btn-wrapper">
+            <a href="index.html" class="btn-back">عودة للصفحة الرئيسية</a>
+        </div>
+
+    </div>
+
+</body>
+</html>
